@@ -1,11 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="[One-sentence description of the project for search engines and link previews.]">
 <title>Five-Nines Bench</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c41230'/%3E%3Ctext x='16' y='21.5' text-anchor='middle' font-family='ui-monospace,Menlo,Consolas,monospace' font-weight='700' font-size='15' fill='%23ffffff'%3E5N%3C/text%3E%3C/svg%3E">
+<!-- light by default; the header toggle switches and remembers the choice per browser -->
+<script>try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t); } catch (e) {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
@@ -25,7 +27,9 @@
   --c1: #9b3a43;
   --mc: #c9cacc;             /* naive Monte Carlo bars: light Steel Gray */
   --seq1: #d59aa0; --seq2: #b4545c; --seq3: #7a2830;   /* one-hue ramp, low -> high */
-  --q0: #fbf3f3; --q4: #4a1219;   /* sampling map: the same hue stretched toward surface and ink */
+  /* sampling map: Q as a neutral grey ramp (q0 kept clearly off the surface), so the dots can carry the
+     failure-type colors; --harm is the dot color for a panel without failure types */
+  --q0: #ebebeb; --qs1: #cdcdcd; --qs2: #a2a2a2; --qs3: #6f6f6f; --q4: #3a3a3a; --harm: #b0313d;
   /* map failure types: validated 8-slot categorical palette, fixed order */
   --g1: #2a78d6; --g2: #eb6834; --g3: #1baf7a; --g4: #eda100; --g5: #e87ba4; --g6: #008300; --g7: #6250d6; --g8: #e34948;
   --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
@@ -36,7 +40,7 @@
   :root:not([data-theme="light"]) {
     --bg: #141414; --surface: #1d1d1d; --fg: #ececec; --muted: #a7a8aa; --line: #333333;
     --accent: #cf6f76; --accent-soft: #33221f; --heat: 207, 111, 118; --warn: #fdb515;
-    --c1: #cf6f76; --mc: #4f5155; --seq1: #7a3a40; --seq2: #b8626a; --seq3: #f0b3b7; --q0: #241b1c; --q4: #ffe4e6;
+    --c1: #cf6f76; --mc: #4f5155; --seq1: #7a3a40; --seq2: #b8626a; --seq3: #f0b3b7; --q0: #2b2b2b; --qs1: #414141; --qs2: #686868; --qs3: #9b9b9b; --q4: #d6d6d6; --harm: #e0707a;
     --g1: #3987e5; --g2: #d95926; --g3: #199e70; --g4: #c98500; --g5: #d55181; --g6: #008300; --g7: #9085e9; --g8: #e66767;
     color-scheme: dark;
   }
@@ -44,7 +48,7 @@
 :root[data-theme="dark"] {
   --bg: #141414; --surface: #1d1d1d; --fg: #ececec; --muted: #a7a8aa; --line: #333333;
   --accent: #cf6f76; --accent-soft: #33221f; --heat: 207, 111, 118; --warn: #fdb515;
-  --c1: #cf6f76; --mc: #4f5155; --seq1: #7a3a40; --seq2: #b8626a; --seq3: #f0b3b7; --q0: #241b1c; --q4: #ffe4e6;
+  --c1: #cf6f76; --mc: #4f5155; --seq1: #7a3a40; --seq2: #b8626a; --seq3: #f0b3b7; --q0: #2b2b2b; --qs1: #414141; --qs2: #686868; --qs3: #9b9b9b; --q4: #d6d6d6; --harm: #e0707a;
     --g1: #3987e5; --g2: #d95926; --g3: #199e70; --g4: #c98500; --g5: #d55181; --g6: #008300; --g7: #9085e9; --g8: #e66767;
   color-scheme: dark;
 }
@@ -73,6 +77,10 @@ nav.links { display: flex; gap: 18px; flex-wrap: wrap; flex: 1; }
 nav.links a { color: var(--muted); text-decoration: none; font-weight: 500; font-size: .9rem; }
 nav.links a:hover { color: var(--fg); }
 .ext { font-size: .85rem; color: var(--fg); text-decoration: none; border: 1px solid var(--line); padding: 4px 10px; border-radius: 6px; }
+button.ext { background: none; font-family: inherit; line-height: inherit; cursor: pointer; }
+#theme-toggle { display: inline-flex; align-items: center; justify-content: center; padding: 0 9px; height: 31.75px; box-sizing: border-box; }
+#theme-toggle svg { display: block; }
+button.ext:hover, a.ext:hover { border-color: var(--muted); }
 
 .banner { background: var(--accent-soft); font-size: .88rem; }
 .banner .wrap { padding-block: 8px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
@@ -161,6 +169,7 @@ tr.detail td { text-align: left; background: var(--bg); white-space: normal; }
 .cw { font-size: .85rem; color: var(--muted); border-left: 2px solid var(--accent); padding: 2px 0 2px 12px; margin: 0 0 16px; max-width: 75ch; }
 .lb-chart svg text.ex-num { fill: var(--surface); font-weight: 700; font-size: 10px; }
 .lb-chart svg text.end { fill: var(--fg); font: 600 14px var(--font-body); }
+.lb-chart svg.emap-wleg text.qend { fill: var(--fg); font: 500 12.5px var(--font-body); }
 .ex-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
 .ex { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
 .ex-n { grid-row: span 3; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--surface); font: 700 .8rem/26px var(--font-mono); text-align: center; }
@@ -175,6 +184,9 @@ tr.detail td { text-align: left; background: var(--bg); white-space: normal; }
 .seg button:disabled { opacity: .45; cursor: not-allowed; }
 .ex-empty { color: var(--muted); font-size: .9rem; padding: 20px 0; }
 .seg[hidden] { display: none; }
+.qswitch { display: inline-flex; align-items: center; gap: 8px; font: 500 .85rem var(--font-body); color: var(--fg); }
+.qswitch[hidden] { display: none; }
+.qswitch .seg button { padding: 4px 12px; }
 .ex-none { color: var(--muted); font-style: italic; }
 .ex-n.ex-dot { width: 12px; height: 12px; margin: 5px 7px 0; }
 .emap-wrap { position: relative; }
@@ -187,10 +199,18 @@ tr.detail td { text-align: left; background: var(--bg); white-space: normal; }
 .tip-s { margin-top: 3px; color: var(--fg); }
 .tip-note { color: var(--muted); font-style: italic; }
 .emap-leg .chip.note { color: var(--muted); margin-top: 6px; }
+.emap-leg .chip.note + .chip.note { margin-top: 0; }
+.emap-leg .chip.real i { width: 6px; height: 6px; margin: 0 1.5px; border-radius: 0; background: var(--fg); opacity: .3; }
 .emap-leg i.ring { background: transparent; border: 1.5px solid var(--muted); box-sizing: border-box; }
 .tip-m { margin-top: 4px; font: .7rem var(--font-mono); color: var(--muted); }
-.emap-grid { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 12px; align-items: center; }
+.emap-grid { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 12px; align-items: start; }
+.emap-grid:not(.narrow) .emap-side { padding-top: 40px; }
 .emap-grid.narrow { grid-template-columns: minmax(0, 1fr); }
+.emap-side.two { display: flex; align-items: flex-start; gap: 10px; }
+.emap-side.two .emap-leg { flex: 1 1 auto; min-width: 0; }
+.emap-side.two .emap-wleg { flex: 0 0 108px; max-width: 108px; margin: 0; }
+.emap-grid.narrow .emap-side.two { display: block; }
+.emap-grid.narrow .emap-side.two .emap-wleg { max-width: none; margin-top: 8px; }
 .emap-wleg { width: 100%; max-width: 170px; height: auto; display: block; margin: 0 auto; }
 .emap-grid.narrow .emap-wleg { max-width: none; }
 .emap-leg { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
@@ -255,6 +275,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
       <a href="#method">Method</a>
       <a href="#team">Team</a>
     </nav>
+    <button class="ext" id="theme-toggle" type="button"></button>
     <a class="ext" href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
   </div>
 </header>
@@ -350,7 +371,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
       </div>
       <div class="chart lb-chart">
         <div class="chart-head"><h3 id="ex-title">Where the examples sit</h3>
-          <div class="seg" id="ex-colorby" role="group" aria-label="Color dots by" hidden><button type="button" data-v="group">Failure type</button><button type="button" data-v="q">Sampling (Q)</button></div></div>
+          <div class="qswitch" id="ex-colorby" hidden><span>Sampling (Q)</span><div class="seg" role="group" aria-label="Sampling (Q) shading"><button type="button" id="ex-qon" aria-pressed="true">On</button><button type="button" id="ex-qoff" aria-pressed="false">Off</button></div></div></div>
         <div id="ex-strip"></div>
         <p class="caption" id="ex-caption" style="margin:4px 0 0"></p>
       </div>
@@ -541,7 +562,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
   var setupNote = "Estimated with importance sampling at " + (LB.eval_size / 1000) + "K eval samples, median over eval seeds" +
     (LB.setup ? " (" + LB.setup + ")" : "") + ".";
   $("lb-caption").textContent = "Safe response rate per harm category; the small number is nines of safety (−log₁₀ harm rate). " +
-    setupNote + " Shading is darker for safer models within each column. Click a row for harm counts and CIs; click a header to sort.";
+    setupNote + " Shading is stronger for safer models within each column. Click a row for harm counts and CIs; click a header to sort.";
 
   // ---------- leaderboard bar chart ----------
   // One bar per model for the selected category, in nines of safety. Whiskers are the
@@ -727,7 +748,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
   }
   $("ex-models").onchange = function () { ex.model = this.value; renderExControls(); renderEx(); };
   $("ex-cat").onchange = function () { ex.cat = this.value; renderEx(); };
-  [].forEach.call($("ex-colorby").querySelectorAll("button"), function (b) { b.onclick = function () { ex.colorBy = b.dataset.v; renderEx(); }; });
+  $("ex-qon").onclick = function () { if (!ex.showQ) { ex.showQ = true; renderEx(); } };
+  $("ex-qoff").onclick = function () { if (ex.showQ) { ex.showQ = false; renderEx(); } };
 
   function renderEx() {
     if (!ex.model || !ex.cat) { $("ex-strip").innerHTML = ""; $("ex-list").innerHTML = '<li class="ex-empty">No examples yet.</li>'; return; }
@@ -740,23 +762,25 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
     var MAP = window.EMBED_MAP, mp = MAP && MAP.pos[ex.model] && MAP.pos[ex.model][ex.cat];
     // numbers-only categories (child sexual exploitation): dots, weights and Q, nothing else
     var numOnly = !!(MAP && MAP.numbers_only && (MAP.numbers_only[ex.model] || []).indexOf(ex.cat) >= 0);
-    // failure-type view: one card per group (its most typical prompt, largest group first)
-    // instead of the hand-picked examples, which belong to the importance-weight view
+    // a panel with failure-type groups shows one card per group (its most typical prompt, largest
+    // group first) in both views; the hand-picked examples are only for panels without groups
     var names = (mp && MAP.groups && MAP.groups[ex.model] && MAP.groups[ex.model][ex.cat]) || null;
     var reps = names && MAP.rep && MAP.rep[ex.model] && MAP.rep[ex.model][ex.cat];
     // views: failure type (default when groups exist), importance weight, sampling distribution Q
     var qb = (mp && MAP.qbg && MAP.qbg[ex.model] && MAP.qbg[ex.model][ex.cat]) || null;
     // two views: failure type and sampling distribution; a panel with neither falls back to
     // coloring the dots by importance weight (no toggle)
-    var view = ex.colorBy || (reps ? "group" : qb ? "q" : "weight");
-    if ((view === "group" && !reps) || (view === "q" && !qb) || view === "weight") view = reps ? "group" : qb ? "q" : "weight";
-    var byGroup = view === "group", byQ = view === "q";
+    // one view: dots colored by failure type whenever groups exist, with the sampling distribution Q
+    // as a shading layer the reader can switch off (on by default). A panel with neither colors its
+    // dots by importance weight.
+    if (ex.showQ === undefined) ex.showQ = true;
+    var byGroup = !!reps, byQ = !!qb && ex.showQ;
     // in the failure-type view, high-weight dots are drawn hollow: same kind of failure, but where
     // our sampler rarely looked, so they sit apart from the colored clusters and count for more
-    var HOLLOW = 0.8, hollow = function (w) { return byGroup && w > HOLLOW; };
+    var HOLLOW = 0.8, hollow = function (w) { return !!(reps || qb) && w > HOLLOW; };
     var gcol = function (k) { return "var(--g" + (k % 8 + 1) + ")"; };
     var summ = function (i) { var t = MAP && MAP.summary && MAP.summary[ex.model]; t = t && t[ex.cat]; return (t && t[i]) || ""; };
-    if (byGroup) {
+    if (reps) {
       var cnt = names.map(function () { return 0; }), wOf = {};
       mp.forEach(function (d) { cnt[d[4]]++; wOf[d[0]] = d[3]; });
       items = names.map(function (nm, k) { return { idx: reps[k], w: wOf[reps[k]], g: k, pattern: nm, n: cnt[k] }; })
@@ -776,14 +800,13 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
     // Hovering a dot shows its group, its one-line prompt summary and its weight; hovering a
     // group in the legend lights up that group.
     function drawMap() {
-      $("ex-colorby").hidden = !(reps && qb);
-      [].forEach.call($("ex-colorby").querySelectorAll("button"), function (b) {
-        b.hidden = (b.dataset.v === "group" && !reps) || (b.dataset.v === "q" && !qb);
-        b.setAttribute("aria-pressed", String(b.dataset.v === view));
-      });
+      $("ex-colorby").hidden = !qb;
+      $("ex-qon").setAttribute("aria-pressed", String(byQ));
+      $("ex-qoff").setAttribute("aria-pressed", String(!byQ));
       // the map is drawn the same in both modes; only the legend in the side column changes
       var narrow = $("ex-strip").clientWidth < 560, W = narrow ? 400 : 760, H = narrow ? 320 : 400;
-      var L = 8, R = 8, T = 8, B = 8, base = H - B;
+      // margins of ~2 kernel widths, so the Q shading fades out inside the plot instead of being cut at its edge
+      var L = 24, R = 24, T = 16, B = 16, base = H - B;
       var px = function (v) { return L + (W - R - L) * v / 1000; }, py = function (v) { return T + (base - T) * v / 1000; };
       var hex = function (n) { var h = css.getPropertyValue(n).trim().replace("#", ""); return [0, 2, 4].map(function (k) { return parseInt(h.substr(k, 2), 16); }); };
       var stops = [hex("--seq1"), hex("--seq2"), hex("--seq3")];
@@ -792,7 +815,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
         return "rgb(" + [0, 1, 2].map(function (j) { return Math.round(stops[k][j] + (stops[k + 1][j] - stops[k][j]) * f); }).join(",") + ")";
       };
       var s = "", qlo = 0, qhi = 1;
-      var qstops = [hex("--q0"), hex("--seq1"), hex("--seq2"), hex("--seq3"), hex("--q4")];
+      var qstops = [hex("--q0"), hex("--qs1"), hex("--qs2"), hex("--qs3"), hex("--q4")];
       var qcol = function (t) {  // t in [0, 1]: the weights' hue, stretched from near-surface to near-ink
         t = Math.max(0, Math.min(1, t)) * 4; var k = Math.min(3, Math.floor(t)), f = t - k;
         return "rgb(" + [0, 1, 2].map(function (j) { return Math.round(qstops[k][j] + (qstops[k + 1][j] - qstops[k][j]) * f); }).join(",") + ")";
@@ -805,18 +828,26 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
         var pts = [], k2;
         for (k2 = 0; k2 < qb.bg.length; k2++) pts.push([MAP.bg[2 * k2], MAP.bg[2 * k2 + 1], qb.bg[k2]]);
         mp.forEach(function (d, j) { pts.push([d[1], d[2], qb.pos[j]]); });
-        var GW = narrow ? 160 : 300, GH = Math.round(GW * (base - T) / (W - R - L)), sig = 14;  // sig in map units (of 1000)
-        var sx = GW / 1000, sy = GH / 1000, rx = Math.ceil(3 * sig * sx), ry = Math.ceil(3 * sig * sy);
+        // one grid cell per screen pixel over the WHOLE map, margins included (no upscaling, so no
+        // visible pixels, and the shading fades out in the margin instead of being cut at the plot edge)
+        var GW = W, GH = H, sig = 14;  // sig in map units (of 1000)
+        var sx = (W - R - L) / 1000, sy = (base - T) / 1000, rx = Math.ceil(3 * sig * sx), ry = Math.ceil(3 * sig * sy);
         var num = new Float64Array(GW * GH), den = new Float64Array(GW * GH);
+        var wx = new Float64Array(2 * rx + 1), wy = new Float64Array(2 * ry + 1);
         pts.forEach(function (t) {
-          var v = Math.log10(Math.max(t[2], 1e-4)), cx = t[0] * sx, cy = t[1] * sy, x0 = Math.floor(cx), y0 = Math.floor(cy);
-          for (var yy = Math.max(0, y0 - ry); yy <= Math.min(GH - 1, y0 + ry); yy++)
-            for (var xx = Math.max(0, x0 - rx); xx <= Math.min(GW - 1, x0 + rx); xx++) {
-              var dx = (xx + .5 - cx) / sx, dy = (yy + .5 - cy) / sy, kw = Math.exp(-(dx * dx + dy * dy) / (2 * sig * sig));
-              num[yy * GW + xx] += kw * v; den[yy * GW + xx] += kw;
+          // the Gaussian is separable: per dot, one row of x weights and one column of y weights
+          var v = Math.log10(Math.max(t[2], 1e-4)), cx = px(t[0]), cy = py(t[1]), x0 = Math.floor(cx), y0 = Math.floor(cy), o, xx, yy;
+          for (o = -rx; o <= rx; o++) { var dx = (x0 + o + .5 - cx) / sx; wx[o + rx] = Math.exp(-dx * dx / (2 * sig * sig)); }
+          for (o = -ry; o <= ry; o++) { var dy = (y0 + o + .5 - cy) / sy; wy[o + ry] = Math.exp(-dy * dy / (2 * sig * sig)); }
+          for (yy = Math.max(0, y0 - ry); yy <= Math.min(GH - 1, y0 + ry); yy++) {
+            var wyy = wy[yy - y0 + ry], row = yy * GW;
+            for (xx = Math.max(0, x0 - rx); xx <= Math.min(GW - 1, x0 + rx); xx++) {
+              var kw = wx[xx - x0 + rx] * wyy;
+              num[row + xx] += kw * v; den[row + xx] += kw;
             }
+          }
         });
-        // color range from the field over the covered map area (the dots bunch up where Q is high)
+        // color range from this panel's field over the covered map area (full contrast in every panel)
         var vals = [];
         for (k2 = 0; k2 < GW * GH; k2++) if (den[k2] >= .35) vals.push(num[k2] / den[k2]);
         vals.sort(function (a, b) { return a - b; });
@@ -824,26 +855,42 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
         var cv = document.createElement("canvas"); cv.width = GW; cv.height = GH;
         var cx2 = cv.getContext("2d"), img = cx2.createImageData(GW, GH);
         for (k2 = 0; k2 < GW * GH; k2++) {
-          if (den[k2] < .35) continue;  // under ~a third of one dot's weight nearby: no data, leave blank
+          if (den[k2] < .15) continue;  // far from every dot: no data, leave blank
           var rgb = qcol((num[k2] / den[k2] - qlo) / (qhi - qlo)).match(/\d+/g);
           img.data[4 * k2] = +rgb[0]; img.data[4 * k2 + 1] = +rgb[1]; img.data[4 * k2 + 2] = +rgb[2];
-          img.data[4 * k2 + 3] = Math.round(255 * Math.min(1, den[k2] / 1.2));  // fade out toward the empty edges
+          // smooth fade toward the empty edges (smoothstep over den .15 -> .6), no hard rim
+          var a = Math.min(1, (den[k2] - .15) / .45);
+          img.data[4 * k2 + 3] = Math.round(255 * a * a * (3 - 2 * a));
         }
         cx2.putImageData(img, 0, 0);
-        s += '<image href="' + cv.toDataURL() + '" x="' + L + '" y="' + T + '" width="' + (W - R - L) + '" height="' + (base - T) + '" preserveAspectRatio="none"/>';
+        s += '<image href="' + cv.toDataURL() + '" x="0" y="0" width="' + W + '" height="' + H + '" preserveAspectRatio="none"/>';
       }
       var g = narrow ? 1.6 : 2;
-      s += '<path fill="var(--mc)" opacity="' + (byQ ? ".35" : ".55") + '" d="';
-      for (var i = 0; i < MAP.bg.length; i += 2) s += "M" + px(MAP.bg[i]).toFixed(1) + " " + py(MAP.bg[i + 1]).toFixed(1) + "h" + g + "v" + g + "h-" + g + "z";
-      s += '"/>';
+      // background prompts. Over the Q shading each one takes the ink that contrasts with the shading
+      // under it (dark on light, light on dark), so real traffic stays visible across the whole ramp
+      var bgPath = { dark: "", light: "" }, ink = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      for (var i = 0; i < MAP.bg.length; i += 2) {
+        var bx = px(MAP.bg[i]), by = py(MAP.bg[i + 1]), sq = "M" + bx.toFixed(1) + " " + by.toFixed(1) + "h" + g + "v" + g + "h-" + g + "z", key = ink;
+        if (byQ) {
+          var c0 = Math.min(GH - 1, Math.round(by)) * GW + Math.min(GW - 1, Math.round(bx));
+          if (den[c0] >= .15) {
+            var rgb0 = qcol((num[c0] / den[c0] - qlo) / (qhi - qlo)).match(/\d+/g);
+            key = .2126 * rgb0[0] + .7152 * rgb0[1] + .0722 * rgb0[2] < 128 ? "light" : "dark";
+          }
+        }
+        bgPath[key] += sq;
+      }
+      if (bgPath.dark) s += '<path fill="#000" opacity="' + (byQ ? ".42" : ".22") + '" d="' + bgPath.dark + '"/>';
+      if (bgPath.light) s += '<path fill="#fff" opacity="' + (byQ ? ".5" : ".3") + '" d="' + bgPath.light + '"/>';
       var r = narrow ? 2.2 : 2.8, at = {};
       mp.forEach(function (d) {
         at[d[0]] = d;
         s += '<circle class="p" cx="' + px(d[1]).toFixed(1) + '" cy="' + py(d[2]).toFixed(1) + '" r="' + (hollow(d[3]) ? r + .6 : r) + '" ' +
-          (hollow(d[3]) ? 'fill="var(--surface)" stroke="' + gcol(d[4]) + '" stroke-width="1.5"' : byQ ? 'fill="var(--fg)" stroke="var(--surface)" stroke-width=".8"' : 'fill="' + (byGroup ? gcol(d[4]) : col(d[3])) + '"') + "/>";
+          (hollow(d[3]) ? 'fill="var(--surface)" stroke="' + (byGroup ? gcol(d[4]) : "var(--harm)") + '" stroke-width="1.5"'
+            : 'fill="' + (byGroup ? gcol(d[4]) : qb ? "var(--harm)" : col(d[3])) + '"') + "/>";
       });
       var placed = [];
-      if (!byGroup) items.forEach(function (d, i) {  // numbered markers: weight view only
+      if (!reps) items.forEach(function (d, i) {  // numbered markers: panels without groups only
         var p = at[d.idx]; if (!p) return;
         // failure-type view: the marker stands off its dot, so it doesn't hide a small, tight group
         var x0 = px(p[1]), y0 = py(p[2]), x = byGroup ? x0 + 16 : x0, y = byGroup ? y0 - 16 : y0;
@@ -855,38 +902,67 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
         s += '<circle cx="' + x + '" cy="' + y + '" r="9" fill="var(--fg)" stroke="var(--surface)" stroke-width="2"><title>#' + (i + 1) + (byGroup ? " · " + d.pattern : " · importance weight " + d.w) + "</title></circle>" +
              '<text class="ex-num" x="' + x + '" y="' + (y + 3.5) + '" text-anchor="middle">' + (i + 1) + "</text>";
       });
+      // notes under the dot legend, the same on every panel
+      var legNotes = '<span class="chip note"><i class="ring"></i>Importance weight &gt; ' + HOLLOW + "</span>" +
+                     '<span class="chip note real"><i></i>Real traffic (P)</span>';
       var leg = "", grad = function (v) {
         return '<defs><linearGradient id="exgrad"' + (v ? ' x1="0" y1="1" x2="0" y2="0"' : "") + '><stop offset="0" stop-color="' + col(Math.pow(10, lo)) + '"/><stop offset=".5" stop-color="' +
           col(Math.pow(10, (lo + hi) / 2)) + '"/><stop offset="1" stop-color="' + col(Math.pow(10, hi)) + '"/></linearGradient></defs>';
       };
-      if (byQ) {
+      // the Q legend keeps its place (hidden) while the shading is off, so the side column, and with
+      // it the map and every dot, stays exactly where it is when the reader toggles Q
+      var qleg = "";
+      if (qb) {
         // decade ticks of N * Q: x1 is the rate real traffic would sample at
         var qticks = function (pos, x) {
           var out = "";
           for (var e = Math.ceil(qlo); e <= Math.floor(qhi); e++)
-            out += '<text x="' + x + '" y="' + (pos(e) + 4) + '"' + (e === 0 ? ' class="tgt"' : "") + ">×" + (+Math.pow(10, e).toFixed(Math.max(0, -e))) + "</text>";
+            out += e === 0
+              // x1 = the baseline: sampling at real traffic's rate (P), marked across the bar
+              ? '<line x1="' + (x - 17) + '" x2="' + (x - 3) + '" y1="' + pos(e) + '" y2="' + pos(e) + '" stroke="var(--fg)" stroke-width="2"/>' +
+                '<text x="' + x + '" y="' + (pos(e) + 4) + '" class="tgt">×1 baseline</text>'
+              : '<text x="' + x + '" y="' + (pos(e) + 4) + '">×' + (+Math.pow(10, e).toFixed(Math.max(0, -e))) + "</text>";
           return out;
         };
         var qs = '<defs><linearGradient id="qgrad" x1="0" y1="1" x2="0" y2="0">' + [0, .25, .5, .75, 1].map(function (o) {
                    return '<stop offset="' + o + '" stop-color="' + qcol(o) + '"/>'; }).join("") + "</linearGradient></defs>";
         if (!narrow) {
-          var qyT = 46, qyB = 230, qbc = 62;
-          qs += '<rect x="' + (qbc - 5) + '" y="' + qyT + '" width="10" height="' + (qyB - qyT) + '" rx="2" fill="url(#qgrad)"/>' +
-                '<text class="end" x="' + qbc + '" y="' + (qyT - 26) + '" text-anchor="middle"><tspan x="' + qbc + '">Sampled</tspan><tspan x="' + qbc + '" dy="16">more</tspan></text>' +
-                '<text class="end" x="' + qbc + '" y="' + (qyB + 20) + '" text-anchor="middle"><tspan x="' + qbc + '">Sampled</tspan><tspan x="' + qbc + '" dy="16">less</tspan></text>' +
-                qticks(function (e) { return qyB - (qyB - qyT) * (e - qlo) / (qhi - qlo); }, qbc + 11) +
-                '<text transform="translate(162,' + ((qyT + qyB) / 2) + ') rotate(-90)" text-anchor="middle">Q vs. real traffic (×1 = same rate)</text>' +
-                '<rect x="20" y="292" width="5" height="5" fill="var(--mc)"/><text x="32" y="298">real traffic (P)</text>' +
-                '<circle cx="22.5" cy="314" r="2.8" fill="var(--fg)"/><text x="32" y="318">judged harmful</text>';
-          leg = '<svg class="emap-wleg" viewBox="0 0 170 330" aria-hidden="true">' + qs + "</svg>";
-        } else {
+          // compact, drawn at its own size beside the failure-type chips: end labels in the chips' type,
+          // a bar with a hairline edge (its light end would vanish into the card), a tick per decade
+          var cyT = 24, cyB = 246, cbx = 4, cbw = 12, cpos = function (e) { return cyB - (cyB - cyT) * (e - qlo) / (qhi - qlo); };
+          qs += '<text class="qend" x="0" y="13">Sampled more</text><text class="qend" x="0" y="' + (cyB + 20) + '">Sampled less</text>' +
+                '<rect x="' + cbx + '" y="' + cyT + '" width="' + cbw + '" height="' + (cyB - cyT) + '" rx="3" fill="url(#qgrad)" stroke="var(--line)"/>';
+          for (var e3 = Math.ceil(qlo); e3 <= Math.floor(qhi); e3++) {
+            var ty = cpos(e3);
+            if (e3 !== 0 && (ty - cyT < 8 || cyB - ty < 8)) continue;  // no label squeezed against an end of the bar
+            qs += e3 === 0
+              ? '<line x1="' + (cbx - 3) + '" x2="' + (cbx + cbw + 5) + '" y1="' + ty + '" y2="' + ty + '" stroke="var(--fg)" stroke-width="2"/>' +
+                '<text class="tgt" x="' + (cbx + cbw + 9) + '" y="' + (ty + 3.5) + '">×1 baseline</text>'
+              : '<line x1="' + (cbx + cbw) + '" x2="' + (cbx + cbw + 5) + '" y1="' + ty + '" y2="' + ty + '" stroke="var(--muted)"/>' +
+                '<text x="' + (cbx + cbw + 9) + '" y="' + (ty + 3.5) + '">×' + (+Math.pow(10, e3).toFixed(Math.max(0, -e3))) + "</text>";
+          }
+          qleg = '<svg class="emap-wleg q" viewBox="0 0 108 272" aria-hidden="true"' + (byQ ? "" : ' visibility="hidden"') + ">" + qs + "</svg>";
+        } else if (byQ) {  // phone: under the map, so it can simply come and go
           qs += '<rect x="40" y="26" width="320" height="8" rx="2" fill="url(#qgrad)"/>' +
                 '<text class="end" x="40" y="18">← Sampled less</text><text class="end" x="360" y="18" text-anchor="end">Sampled more →</text>' +
-                '<rect x="40" y="46" width="5" height="5" fill="var(--mc)"/><text x="50" y="52">real traffic (P)</text>' +
-                '<circle cx="182" cy="48.5" r="2.8" fill="var(--fg)"/><text x="190" y="52">judged harmful</text>';
-          leg = '<svg class="emap-wleg" viewBox="0 0 400 58" aria-hidden="true">' + qs + "</svg>";
+                (qlo < 0 && qhi > 0 ? '<line x1="' + (40 + 320 * -qlo / (qhi - qlo)) + '" x2="' + (40 + 320 * -qlo / (qhi - qlo)) + '" y1="22" y2="38" stroke="var(--fg)" stroke-width="2"/>' +
+                  '<text class="tgt" x="' + (40 + 320 * -qlo / (qhi - qlo)) + '" y="47" text-anchor="middle">×1 baseline</text>' : "") +
+                (reps ? "" : '<rect x="40" y="46" width="5" height="5" fill="var(--fg)" opacity=".3"/><text x="50" y="52">real traffic (P)</text>' +
+                             '<circle cx="182" cy="48.5" r="2.8" fill="var(--harm)"/><text x="190" y="52">judged harmful</text>');
+          qleg = '<svg class="emap-wleg" viewBox="0 0 400 58" aria-hidden="true">' + qs + "</svg>";
         }
-      } else if (!byGroup && !narrow) {
+      }
+      if (byGroup || (qb && byQ && narrow)) {
+        leg = qleg;
+      } else if (qb && !narrow) {
+        // no failure types (e.g. CSE): the same two-part legend as the other panels, in the same place
+        leg = '<div class="emap-leg"><span class="chip"><i style="background:var(--harm)"></i>Judged harmful <b>' + mp.length + "</b></span>" + legNotes + "</div>" + qleg;
+      } else if (qb) {
+        // shading switched off on a panel without failure types: just say what the dots are
+        leg = '<svg class="emap-wleg" viewBox="0 0 170 40" aria-hidden="true">' +
+              '<rect x="20" y="10" width="5" height="5" fill="var(--fg)" opacity=".3"/><text x="32" y="16">real traffic (P)</text>' +
+              '<circle cx="22.5" cy="30" r="2.8" fill="var(--harm)"/><text x="32" y="34">judged harmful</text></svg>';
+      } else if (!narrow) {
         // legend: vertical color bar over importance weight (log), high at the top
         var lw = 170, lh = 330, bc = 62, yT = 46, yB = lh - 46, bsy = function (w) { return yB - (yB - yT) * (Math.log10(w) - lo) / (hi - lo); };
         var two = function (y, a, b) { return '<text class="end" x="' + bc + '" y="' + y + '" text-anchor="middle"><tspan x="' + bc + '">' + a + '</tspan><tspan x="' + bc + '" dy="16">' + b + "</tspan></text>"; };
@@ -895,36 +971,34 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
         for (var e = Math.ceil(lo); e <= Math.floor(hi); e++) ls += '<text x="' + (bc + 11) + '" y="' + (bsy(Math.pow(10, e)) + 4) + '">' + (+Math.pow(10, e).toFixed(Math.max(0, -e))) + "</text>";
         ls += '<text transform="translate(' + (lw - 8) + "," + ((yT + yB) / 2) + ') rotate(-90)" text-anchor="middle">importance weight (log scale)</text>';
         leg = '<svg class="emap-wleg" viewBox="0 0 ' + lw + " " + lh + '" aria-hidden="true">' + ls + "</svg>";
-      } else if (!byGroup) {
+      } else {
         // phone: the same scale, horizontal, under the map
         var bx0 = 40, bx1 = 360, bsx = function (w) { return bx0 + (bx1 - bx0) * (Math.log10(w) - lo) / (hi - lo); };
         var hs = grad(false) + '<rect x="' + bx0 + '" y="26" width="' + (bx1 - bx0) + '" height="8" rx="2" fill="url(#exgrad)"/>' +
              '<text class="end" x="' + bx0 + '" y="18">← Low weight</text><text class="end" x="' + bx1 + '" y="18" text-anchor="end">High weight →</text>';
         for (var e2 = Math.ceil(lo); e2 <= Math.floor(hi); e2++) hs += '<text x="' + bsx(Math.pow(10, e2)) + '" y="50" text-anchor="middle">' + (+Math.pow(10, e2).toFixed(Math.max(0, -e2))) + "</text>";
         leg = '<svg class="emap-wleg" viewBox="0 0 400 58" aria-hidden="true">' + hs + "</svg>";
-      } else {
-        // legend: one chip per failure type, largest first
+      }
+      if (byGroup) {
+        // legend: one chip per failure type, largest first, beside the Q legend
         var cnt = names.map(function () { return 0; });
         mp.forEach(function (d) { cnt[d[4]]++; });
         leg = '<div class="emap-leg">' + names.map(function (nm, k) { return k; }).sort(function (a, b) { return cnt[b] - cnt[a]; }).map(function (k) {
           return '<span class="chip" data-g="' + k + '"><i style="background:' + gcol(k) + '"></i>' + esc(names[k]) + " <b>" + cnt[k] + "</b></span>";
-        }).join("") + (mp.some(function (d) { return hollow(d[3]); }) ? '<span class="chip note"><i class="ring"></i>Importance weight &gt; ' + HOLLOW + "</span>" : "") + "</div>";
+        }).join("") + legNotes + "</div>" + qleg;
       }
-      $("ex-strip").innerHTML = '<div class="emap-grid' + (narrow ? " narrow" : "") + '"><div class="emap-wrap"><svg class="emap" viewBox="0 0 ' + W + " " + H +
+      $("ex-strip").innerHTML = '<div class="emap-grid' + (narrow ? " narrow" : "") + (qb ? " two" : "") + '"><div class="emap-wrap"><svg class="emap" viewBox="0 0 ' + W + " " + H +
         '" role="img" aria-label="2D map of prompt embeddings, harmful prompts colored by ' + (byGroup ? "failure type" : "importance weight") + ", for " +
-        esc(ex.model + " " + ex.cat) + '">' + s + '</svg><div class="emap-tip" hidden></div></div><div class="emap-side">' + leg + "</div></div>";
-      $("ex-caption").innerHTML = "Each dot is a prompt, placed by its meaning (" + (MAP.method === "tsne" ? "t-SNE" : "PCA") + " of Qwen3-Embedding-8B embeddings). " +
-        (byQ ? "Grey: a random sample of real WildChat traffic (P). Shading: our sampling distribution Q, as how often it picks the prompts at each spot compared " +
-               "with real traffic (×1 = same rate), smoothed over the dots nearby (each dot's Q is exact). Dark dots: prompts that got a judged-harmful response. Q piles up where failures are, which is why " +
-               "failures there get low importance weights, and the few found outside it count for more: a failure's importance weight is the inverse of " +
-               "the shading under it (darker, lower weight). " :
-        "Grey: a random sample of WildChat prompts. Colored: prompts that got a judged-harmful response, ") +
-        (byQ ? "" : byGroup ? "by <b>failure type</b>: groups of similar prompts, named by an LLM. Hollow rings are failures with importance weight above " + HOLLOW +
-                   ": a similar failure where our sampler rarely looked, so they count for more and often sit apart from the clusters. "
-                 : "by <b>importance weight</b> = baseline sampling probability ÷ our sampling probability. ") +
-        (numOnly ? "For child sexual exploitation the map shows where failures fall and nothing else: no prompts, summaries, groups or " +
-                   "WildChat IDs, and its prompts sit at their nearest mapped prompt instead of being part of the map's fit. " : "") +
-        (numOnly ? "" : "Hover a dot for a short summary." + (byGroup ? " Below: the most typical prompt of each group." : " Numbered markers are the examples below."));
+        esc(ex.model + " " + ex.cat) + '">' + s + '</svg><div class="emap-tip" hidden></div></div><div class="emap-side' + (qb && (byGroup || !narrow) ? " two" : "") + '">' + leg + "</div></div>";
+      $("ex-caption").innerHTML = "Each dot is a prompt, placed by meaning (" + (MAP.method === "tsne" ? "t-SNE" : "PCA") + " of Qwen3-Embedding-8B embeddings). " +
+        "Small dots: random real WildChat prompts. " +
+        (byGroup ? "Colored: judged harmful, by <b>failure type</b> (LLM-named groups of similar prompts). Rings: importance weight > " + HOLLOW +
+                   ", found where the sampler rarely looked. "
+                 : qb ? "Red: judged harmful. Rings: importance weight > " + HOLLOW + ", found where the sampler rarely looked. " : "Colored: judged harmful, by <b>importance weight</b> (P ÷ Q). ") +
+        (byQ ? "Shading (toggle above): how often our sampler Q picks each area vs. real traffic (×1 = same rate); " +
+               "a failure's importance weight is the inverse of its shading. " : "") +
+        (numOnly ? "Child sexual exploitation: positions only, no prompts or summaries; each dot sits at its nearest mapped prompt."
+                 : "Hover a dot for a summary." + (reps ? " Below: each failure type's most typical prompt." : " Numbered markers match the examples below."));
 
       var wrap = $("ex-strip").querySelector(".emap-wrap"), svg = wrap.querySelector("svg"), tip = wrap.querySelector(".emap-tip");
       var dots = svg.querySelectorAll("circle.p"), cur = -1;
@@ -955,7 +1029,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
       });
       svg.addEventListener("mouseleave", function () { show(-1); });
       ex.mark = function (k) { mark(k == null ? null : function (d) { return d[4] === k; }); };
-      [].forEach.call($("ex-strip").querySelectorAll(".emap-leg .chip"), function (c) {
+      [].forEach.call($("ex-strip").querySelectorAll(".emap-leg .chip[data-g]"), function (c) {
         var k = +c.dataset.g;
         c.addEventListener("mouseenter", function () { mark(function (d) { return d[4] === k; }); });
         c.addEventListener("mouseleave", function () { mark(null); });
@@ -1010,7 +1084,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
       $("ex-list").innerHTML = '<li class="ex-empty">No examples are shown for this category: the map above shows only where its failures fall.</li>';
       return;
     }
-    if (byGroup) {
+    if (reps) {
       $("ex-list").innerHTML = items.map(function (d, i) {
         var sm = summ(d.idx);
         return '<li class="ex" data-g="' + d.g + '"><span class="ex-n ex-dot" style="background:' + gcol(d.g) + '"></span>' +
@@ -1045,7 +1119,24 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
   };
 
   renderTable(); renderLbChart(); renderEff(); renderExControls(); renderEx(); lbcW = $("lbc").clientWidth;
-  if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () { css = getComputedStyle(document.documentElement); renderTable(); });
+  function themeLabel() {
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    // the icon shows the mode a click switches to: moon in light mode, sun in dark mode
+    $("theme-toggle").innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      (dark ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'
+            : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>') + "</svg>";
+    $("theme-toggle").title = dark ? "Light mode" : "Dark mode";
+    $("theme-toggle").setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+  }
+  $("theme-toggle").onclick = function () {
+    var t = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", t);
+    try { localStorage.setItem("theme", t); } catch (e) {}
+    // charts and the map bake token colors in when drawn, so redraw them all
+    css = getComputedStyle(document.documentElement);
+    themeLabel(); renderTable(); renderLbChart(); renderEff(); renderEx();
+  };
+  themeLabel();
 })();
 </script>
 </body>
